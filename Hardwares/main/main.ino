@@ -58,6 +58,7 @@ void sendPayload(String userId) {
   } else {
     Serial.print("HTTP POST Failed: ");
     Serial.println(http.errorToString(httpResponseCode));
+
     for (int i = 0; i < 3; i++) {
       tone(BUZZER_PIN, 1000);
       delay(100);
@@ -78,6 +79,7 @@ void setup() {
 
   if (!wifiManager.autoConnect("NFC_Reader_Setup")) {
     Serial.println("WiFi setup failed.");
+
     for (int i = 0; i < 10; i++) {
       tone(BUZZER_PIN, 500);
       delay(50);
@@ -91,6 +93,7 @@ void setup() {
 
   nfc.begin();
   uint32_t versiondata = nfc.getFirmwareVersion();
+
   if (!versiondata) {
     Serial.println("PN532 not found!");
     tone(BUZZER_PIN, 500);
@@ -116,50 +119,56 @@ void loop() {
 
   // Select NDEF application
   uint8_t selectApdu[] = {0x00,0xA4,0x04,0x00,0x07,0xD2,0x76,0x00,0x00,0x85,0x01,0x01,0x00};
-  if (!nfc.inDataExchange(selectApdu,sizeof(selectApdu),response,&responseLength) || responseLength < 2 || response[responseLength-2] != 0x90) {
+  if (!nfc.inDataExchange(selectApdu, sizeof(selectApdu), response, &responseLength) ||
+      responseLength < 2 || response[responseLength - 2] != 0x90) {
     Serial.println("Failed to select NDEF app.");
-    tone(BUZZER_PIN,1000,500);
+    tone(BUZZER_PIN, 1000, 500);
     return;
   }
 
   // Select NDEF file
   uint8_t selectFileApdu[] = {0x00,0xA4,0x00,0x0C,0x02,0xE1,0x04};
   responseLength = sizeof(response);
-  if (!nfc.inDataExchange(selectFileApdu,sizeof(selectFileApdu),response,&responseLength) || responseLength < 2 || response[responseLength-2] != 0x90) {
+  if (!nfc.inDataExchange(selectFileApdu, sizeof(selectFileApdu), response, &responseLength) ||
+      responseLength < 2 || response[responseLength - 2] != 0x90) {
     Serial.println("Failed to select NDEF file.");
-    tone(BUZZER_PIN,1000,500);
+    tone(BUZZER_PIN, 1000, 500);
     return;
   }
 
   // Read NDEF length
   uint8_t readNlenApdu[] = {0x00,0xB0,0x00,0x00,0x02};
   responseLength = sizeof(response);
-  if (!nfc.inDataExchange(readNlenApdu,sizeof(readNlenApdu),response,&responseLength) || responseLength < 2) {
+  if (!nfc.inDataExchange(readNlenApdu, sizeof(readNlenApdu), response, &responseLength) ||
+      responseLength < 2) {
     Serial.println("Failed to read NDEF length.");
-    tone(BUZZER_PIN,1000,500);
+    tone(BUZZER_PIN, 1000, 500);
     return;
   }
 
-  uint16_t ndefLength = (response[0]<<8) | response[1];
+  uint16_t ndefLength = (response[0] << 8) | response[1];
   Serial.println("NDEF length: " + String(ndefLength));
 
   // Read NDEF payload
   String payload = "";
   uint16_t offset = 0;
+
   while (offset < ndefLength) {
     uint8_t chunkSize = (ndefLength - offset > 240) ? 240 : (ndefLength - offset);
-    uint8_t readApdu[] = {0x00,0xB0,(uint8_t)(offset>>8),(uint8_t)(offset&0xFF),chunkSize};
+    uint8_t readApdu[] = {0x00,0xB0,(uint8_t)(offset >> 8),(uint8_t)(offset & 0xFF),chunkSize};
     responseLength = sizeof(response);
 
-    if (!nfc.inDataExchange(readApdu,sizeof(readApdu),response,&responseLength) || responseLength < 2 || response[responseLength-2] != 0x90) {
+    if (!nfc.inDataExchange(readApdu, sizeof(readApdu), response, &responseLength) ||
+        responseLength < 2 || response[responseLength - 2] != 0x90) {
       Serial.println("Failed reading NDEF chunk.");
-      tone(BUZZER_PIN,1000,500);
+      tone(BUZZER_PIN, 1000, 500);
       return;
     }
 
-    for (int i=0; i<responseLength-2; i++) {
+    for (int i = 0; i < responseLength - 2; i++) {
       payload += (char)response[i];
     }
+
     offset += chunkSize;
   }
 
@@ -171,7 +180,7 @@ void loop() {
     userId = payload.substring(payload.length() - 24);
   } else {
     Serial.println("Invalid payload length");
-    tone(BUZZER_PIN,500,1000);
+    tone(BUZZER_PIN, 500, 1000);
     return;
   }
 
