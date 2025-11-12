@@ -58,7 +58,7 @@ function DownloadPage() {
                 Get the app from the App Store for iPhone & iPad.
               </p>
               <a
-                href="#"
+                href="https://github.com/pr4shxnt/Codarambha_GitForce/releases/download/transitPay1.0.0/TransitPay_FinalRelease.apk"
                 className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-black text-white font-medium hover:bg-gray-800 transition"
               >
                 <Download className="w-4 h-4" />
