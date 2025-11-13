@@ -8,7 +8,7 @@ const { createTransaction2 } = require('./transactions.controller');
 exports.handleTripStatus = async (req, res) => {
   try {
     const { transportId, userId } = req.body;
-    const fare = 50;
+    const fare =20;
 
     // ✅ Ensure wallet exists
     const wallet = await Wallet.findOne({ userId });
@@ -38,7 +38,7 @@ exports.handleTripStatus = async (req, res) => {
         {
           $set: {
             isCompleted: true,
-            destinationStation: "Budanilkantha",
+            destinationStation: "Battisputali",
             fare
           }
         },
