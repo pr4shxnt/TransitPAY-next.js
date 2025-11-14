@@ -115,18 +115,22 @@ exports.getTrips = async (req, res) => {
       status: trip.isCompleted ? 'Completed' : 'Active',
       fare: `NPR ${trip.fare.toFixed(2)}`,
       startTime: trip.createdAt
-        ? trip.createdAt.toLocaleTimeString('en-US', {
+        ? trip.createdAt.toLocaleTimeString('en-IN', {
             hour: '2-digit',
             minute: '2-digit',
-            hour12: true
+            hour12: true,
+            timeZone: 'Asia/Kathmandu'
+
           })
         : 'TBD',
       endTime:
         trip.updatedAt && trip.isCompleted
-          ? trip.updatedAt.toLocaleTimeString('en-US', {
+          ? trip.updatedAt.toLocaleTimeString('en-IN', {
               hour: '2-digit',
               minute: '2-digit',
-              hour12: true
+              hour12: true,
+              timeZone: 'Asia/Kathmandu'
+
             })
           : 'TBD'
     }));
