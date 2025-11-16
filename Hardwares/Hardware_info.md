@@ -25,7 +25,7 @@ Note: Please turn the second switch of pn532 inorder to switch communication to 
 
 #### Take a reference to this image for wiring of your modules.
 
-![Image for referencing](./NodeMCU-pn32.png)
+![Image for referencing](./NodeMCU-pn532.png)
 
 ---
 
