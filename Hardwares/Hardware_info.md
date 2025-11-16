@@ -16,6 +16,10 @@ This section outlines the final, correct wiring for the electronic components.
 - **PN532 `MOSI`** → **ESP8266 `D7`** (GPIO13)
 - **PN532 `VCC`** → **ESP8266 `3.3V`**
 - **PN532 `GND`** → **ESP8266 `GND`**
+- **BUZZER `+ve`** → **ESP8266 `3.3V`**
+- **PN532 `-ve`** → **ESP8266 `D1`**
+
+
 
 Note: Please turn the second switch of pn532 inorder to switch communication to SPI method.
 
