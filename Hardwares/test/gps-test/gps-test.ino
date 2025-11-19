@@ -1,68 +1,114 @@
-#include <SoftwareSerial.h>
-#include <TinyGPS++.h>
+#include <TinyGPS++.h>          // Tiny GPS Plus Library
+#include <SoftwareSerial.h>     // Software Serial Library for GPS communication
 
-// ESP8266 TX Pin connected to NEO-6M RX Pin
-static const int RXPin = D5; // D5 (GPIO14) on the ESP8266 (Used as SoftwareSerial RX)
-// ESP8266 RX Pin connected to NEO-6M TX Pin
-static const int TXPin = D6; // D6 (GPIO12) on the ESP8266 (Used as SoftwareSerial TX)
+// Ublox 6m GPS module to pins 12 (RX) and 13 (TX)
+static const int RXPin = 12, TXPin = 13;
 static const uint32_t GPSBaud = 9600;
 
-// The TinyGPS++ object
-TinyGPSPlus gps;
+float spd;                      // Variable to store the speed
+float sats;                     // Variable to store no. of satellites response
+String bearing;                 // Variable to store orientation or direction of GPS
 
-// The SoftwareSerial object
-// Arguments are (RX pin, TX pin, inverse_logic)
-SoftwareSerial ss(RXPin, TXPin);
+TinyGPSPlus gps;                // Create an Instance of the TinyGPS++ object called gps
+SoftwareSerial ss(RXPin, TXPin); // The serial connection to the GPS device
 
-void setup() {
-  Serial.begin(115200);
-  Serial.println(F("ESP8266 NEO-6M GPS Test"));
+void setup()
+{
+  // Initialize USB Serial Monitor for debugging
+  // Set to a standard rate, e.g., 115200, for faster debugging, 
+  // but keeping it at 9600 as per your original sketch if you prefer.
+  Serial.begin(9600);
+  Serial.println(F("\n--- ESP8266 GPS Tracker (Cleaned) ---"));
+  Serial.println(F("Listening for GPS data on GPIO12/13 at 9600 baud."));
 
-  // Start the SoftwareSerial port for the GPS module
+  // Set Software Serial Comm Speed to 9600
   ss.begin(GPSBaud);
-  Serial.println(F("GPS Serial started at 9600 baud."));
 }
 
-void loop() {
-  // Check if there is data coming from the GPS module
-  while (ss.available() > 0) {
-    // Pass the incoming data to the TinyGPS++ object
-    if (gps.encode(ss.read())) {
-      // If a complete GPRMC or GGA sentence has been processed, display the data
-      displayInfo();
+void checkGPS() {
+  if (gps.charsProcessed() < 10) {
+    Serial.println(F("--- ALERT: No GPS detected: check wiring/power. ---"));
+  }
+}
+
+void loop()
+{
+  // Instead of a simple delay, we use smartDelay to process incoming GPS data
+  // while we wait, preventing data loss and WDT crashes.
+  smartDelay(1000);
+
+  // Print all available information to the Serial Monitor
+  displayGPSData();
+
+  // Check if we haven't received any data after 5 seconds of total runtime
+  if (millis() > 5000 && gps.charsProcessed() < 10) {
+    checkGPS();
+  }
+}
+
+// This custom version of delay() ensures that the gps object is being "fed"
+// with incoming serial data, preventing WDT issues and data loss.
+static void smartDelay(unsigned long ms)
+{
+  unsigned long start = millis();
+  do
+  {
+    // Process all available incoming GPS data
+    while (ss.available()) {
+      gps.encode(ss.read());
+    }
+  } while (millis() - start < ms);
+}
+
+
+void displayGPSData()
+{
+  Serial.println(F("------------------------------------"));
+  
+  if (gps.location.isValid())
+  {
+    // Latitude and Longitude
+    Serial.print(F("📍 LAT/LNG : "));
+    Serial.print(gps.location.lat(), 6); // 6 decimal places for precision
+    Serial.print(F(", "));
+    Serial.println(gps.location.lng(), 6);
+
+    // Satellites and HDOP
+    Serial.print(F("🛰️ Sats/HDOP: "));
+    Serial.print(gps.satellites.value());
+    Serial.print(F(" | HDOP: "));
+    Serial.println(gps.hdop.value() / 100.0, 2); // HDOP converted to float
+
+    // Altitude
+    Serial.print(F("⏫ Altitude : "));
+    Serial.print(gps.altitude.feet());
+    Serial.println(F(" ft"));
+
+    // Speed and Course
+    Serial.print(F("⏩ Speed    : "));
+    Serial.print(gps.speed.kmph());
+    Serial.print(F(" km/h | Heading: "));
+    Serial.println(gps.course.deg());
+
+    // UTC Date and Time
+    Serial.print(F("⏱️ Time UTC : "));
+    if (gps.time.isValid()) {
+      Serial.print(gps.time.hour());
+      Serial.print(":");
+      Serial.print(gps.time.minute());
+      Serial.print(":");
+      Serial.println(gps.time.second());
+    } else {
+      Serial.println(F("INVALID TIME"));
     }
   }
-
-  // If the TinyGPS++ object hasn't received any data for a while, 
-  // check for a potential connection issue or timeout.
-  if (millis() > 5000 && gps.charsProcessed() < 10) {
-    Serial.println(F("No GPS data received: check wiring or module power."));
-    while(true); // Stop loop execution
+  else
+  {
+    // When no fix is available
+    Serial.print(F("🔴 Waiting for GPS Fix..."));
+    Serial.print(F(" | Chars Processed: "));
+    Serial.println(gps.charsProcessed());
   }
-}
-
-void displayInfo() {
-  Serial.print(F("Location: "));
-  if (gps.location.isValid()) {
-    Serial.print(gps.location.lat(), 6); // Latitude with 6 decimal places
-    Serial.print(F(","));
-    Serial.print(gps.location.lng(), 6); // Longitude with 6 decimal places
-  } else {
-    Serial.print(F("INVALID"));
-  }
-
-  Serial.print(F(" | Sats: "));
-  Serial.print(gps.satellites.value());
-
-  Serial.print(F(" | Alt: "));
-  Serial.print(gps.altitude.meters());
-  Serial.print(F("m"));
-
-  Serial.print(F(" | Speed: "));
-  Serial.print(gps.speed.kmph());
-  Serial.print(F("km/h"));
-  
-  // Add other data if needed: date, time, HDOP, etc.
 
   Serial.println();
 }
