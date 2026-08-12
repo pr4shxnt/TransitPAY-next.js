@@ -84,6 +84,11 @@ const userSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    userType: {
+      type: String,
+      enum: ["regular", "student", "senior_citizen", "disabled"],
+      default: "regular",
+    },
   },
   { timestamps: true }
 );

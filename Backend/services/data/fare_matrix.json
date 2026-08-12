@@ -1,0 +1,143 @@
+[{
+  "currency": "NPR",
+  "route": "Machhapokhari - Ratnapark",
+  "description": "Machhapokhari - Ratnapark Route Fare Matrix ",
+  "hubs": [
+    "Machhapokhari",
+    "Balaju",
+    "Nayabazar",
+    "Sohrakhutte",
+    "Thamel",
+    "Lainchaur",
+    "Jamal",
+    "Ratnapark"
+  ],
+  "matrix": {
+    "Machhapokhari": {
+      "Balaju": 20,
+      "Nayabazar": 20,
+      "Sohrakhutte": 20,
+      "Thamel": 25,
+      "Lainchaur": 25,
+      "Jamal": 25,
+      "Ratnapark": 25
+    },
+    "Balaju": {
+      "Machhapokhari": 20,
+      "Nayabazar": 20,
+      "Sohrakhutte": 20,
+      "Thamel": 20,
+      "Lainchaur": 25,
+      "Jamal": 25,
+      "Ratnapark": 25
+    },
+    "Nayabazar": {
+      "Machhapokhari": 20,
+      "Balaju": 20,
+      "Sohrakhutte": 20,
+      "Thamel": 20,
+      "Lainchaur": 20,
+      "Jamal": 25,
+      "Ratnapark": 25
+    },
+    "Sohrakhutte": {
+      "Machhapokhari": 20,
+      "Balaju": 20,
+      "Nayabazar": 20,
+      "Thamel": 20,
+      "Lainchaur": 20,
+      "Jamal": 20,
+      "Ratnapark": 25
+    },
+    "Thamel": {
+      "Machhapokhari": 25,
+      "Balaju": 20,
+      "Nayabazar": 20,
+      "Sohrakhutte": 20,
+      "Lainchaur": 20,
+      "Jamal": 20,
+      "Ratnapark": 20
+    },
+    "Lainchaur": {
+      "Machhapokhari": 25,
+      "Balaju": 25,
+      "Nayabazar": 20,
+      "Sohrakhutte": 20,
+      "Thamel": 20,
+      "Jamal": 20,
+      "Ratnapark": 20
+    },
+    "Jamal": {
+      "Machhapokhari": 25,
+      "Balaju": 25,
+      "Nayabazar": 25,
+      "Sohrakhutte": 20,
+      "Thamel": 20,
+      "Lainchaur": 20,
+      "Ratnapark": 20
+    },
+    "Ratnapark": {
+      "Machhapokhari": 25,
+      "Balaju": 25,
+      "Nayabazar": 25,
+      "Sohrakhutte": 25,
+      "Thamel": 20,
+      "Lainchaur": 20,
+      "Jamal": 20
+    }
+  },
+  "discounts": {
+    "student": 0.45,
+    "senior_citizen": 0.50,
+    "disabled": 0.50
+  }
+},
+{
+  "currency": "NPR",
+  "route": "Pulchowk - Ratnapark",
+  "description": "Pulchowk to Ratnapark Route Fare Matrix",
+  "hubs": [
+    "Pulchowk",
+    "Kupondole",
+    "Thapathali",
+    "Maitighar",
+    "Ratnapark"
+  ],
+  "matrix": {
+    "Pulchowk": {
+      "Kupondole": 15,
+      "Thapathali": 20,
+      "Maitighar": 20,
+      "Ratnapark": 25
+    },
+    "Kupondole": {
+      "Pulchowk": 15,
+      "Thapathali": 15,
+      "Maitighar": 20,
+      "Ratnapark": 20
+    },
+    "Thapathali": {
+      "Pulchowk": 20,
+      "Kupondole": 15,
+      "Maitighar": 15,
+      "Ratnapark": 20
+    },
+    "Maitighar": {
+      "Pulchowk": 20,
+      "Kupondole": 20,
+      "Thapathali": 15,
+      "Ratnapark": 15
+    },
+    "Ratnapark": {
+      "Pulchowk": 25,
+      "Kupondole": 20,
+      "Thapathali": 20,
+      "Maitighar": 15
+    }
+  },
+  "discounts": {
+    "student": 0.45,
+    "senior_citizen": 0.50,
+    "disabled": 0.50
+  }
+}]

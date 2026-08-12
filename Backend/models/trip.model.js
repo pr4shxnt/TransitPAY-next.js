@@ -1,39 +1,77 @@
 const mongoose = require("mongoose");
 
+const coordsSchema = new mongoose.Schema(
+  {
+    lat: { type: Number, required: true },
+    lng: { type: Number, required: true },
+  },
+  { _id: false }
+);
+
 const tripSchema = new mongoose.Schema(
   {
     transportId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Transport",
-      required: true,
     },
+    // ── Legacy fields (kept for backwards compatibility) ──────────────────
     passengerType: {
       type: String,
-      required: true,
       enum: ["User", "Org", "Ward"],
+      default: "User",
     },
     passengerId: {
       type: mongoose.Schema.Types.ObjectId,
-      required: true,
       refPath: "passengerType",
     },
     isCompleted: {
       type: Boolean,
       default: false,
     },
-    fare: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
     startingStation: {
       type: String,
-      required: true,
       trim: true,
     },
     destinationStation: {
       type: String,
       trim: true,
+    },
+
+    // ── New fare-matrix fields (from server_tweaks) ──────────────────────
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+    route: {
+      type: String,
+    },
+    boardingStop: {
+      type: String,
+    },
+    alightingStop: {
+      type: String,
+    },
+    fare: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    status: {
+      type: String,
+      enum: ["active", "completed"],
+      default: "active",
+    },
+    boardingTime: {
+      type: Date,
+    },
+    alightingTime: {
+      type: Date,
+    },
+    boardingCoords: {
+      type: coordsSchema,
+    },
+    alightingCoords: {
+      type: coordsSchema,
     },
   },
   { timestamps: true }
